@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shoffice — City Business Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,400;1,9..144,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+:root{
+  --bg:#080808;--bg2:#111;--bg3:#1a1a1a;--bg4:#222;
+  --cream:#F5EFE3;--cream-d:rgba(245,239,227,.65);--cream-m:rgba(245,239,227,.35);--cream-f:rgba(245,239,227,.07);
+  --amber:#E8940C;--amber-l:#F5B234;--amber-d:rgba(232,148,12,.18);
+  --terra:#C24826;--sage:#3A6040;
+  --border:rgba(245,239,227,.09);--border-a:rgba(232,148,12,.25);
+  --ff-d:'Fraunces',Georgia,serif;--ff-b:'DM Sans',sans-serif;--ff-m:'Space Mono',monospace;
+  --ease-out:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.76,0,.24,1);
+}
+body{background:var(--bg);color:var(--cream);font-family:var(--ff-b);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--amber);color:var(--bg)}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--amber);border-radius:2px}
+.container{max-width:1200px;margin:0 auto;padding:0 2rem}
+.container-w{max-width:1440px;margin:0 auto;padding:0 2rem}
+
+h1,h2,h3,h4{font-family:var(--ff-d);line-height:1.08;letter-spacing:-.025em}
+.sec-label{display:inline-flex;align-items:center;gap:.6rem;color:var(--amber);font-family:var(--ff-m);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2rem}
+.sec-label::before{content:'';width:20px;height:1px;background:var(--amber);display:block}
+.amber{color:var(--amber)}
+.dim{color:var(--cream-d)}
+.muted{color:var(--cream-m)}
+
+@keyframes slideUp{from{transform:translateY(110%)}to{transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(232,148,12,.4)}50%{box-shadow:0 0 0 8px rgba(232,148,12,0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .85s var(--ease-out),transform .85s var(--ease-out)}
+.reveal.shown{opacity:1;transform:none}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}
+.reveal.d4{transition-delay:.4s}.reveal.d5{transition-delay:.5s}
+
+/* NAV */
+# nav{position:fixed;top:0;left:0;right:0;z-index:999;padding:1.75rem 2.5rem;display:flex;align-items:center;justify-content:space-between;transition:all .4s ease}
+# nav.solid{background:rgba(8,8,8,.93);backdrop-filter:blur(24px);padding:1.1rem 2.5rem;border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--ff-d);font-size:1.45rem;font-weight:700;color:var(--cream);text-decoration:none;letter-spacing:-.03em;transition:opacity .2s}
+.nav-logo:hover{opacity:.8}
+.nav-logo em{color:var(--amber);font-style:normal}
+.nav-links{list-style:none;display:flex;align-items:center;gap:2.5rem}
+.nav-links a{color:var(--cream-d);text-decoration:none;font-size:.875rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--cream)}
+.nav-cta{background:var(--amber)!important;color:var(--bg)!important;padding:.6rem 1.5rem!important;border-radius:5px;font-weight:600!important;transition:background .2s,transform .2s!important}
+.nav-cta:hover{background:var(--amber-l)!important;transform:translateY(-1px)!important}
+.nav-mobile{display:none}
+@media(max-width:768px){.nav-links{display:none}.nav-mobile{display:flex}.#nav{padding:1.2rem 1.25rem}}
+
+/* HERO */
+# hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:9rem 2rem 5rem;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--cream-f) 1px,transparent 1px),linear-gradient(90deg,var(--cream-f) 1px,transparent 1px);background-size:64px 64px;pointer-events:none}
+.hero-glow-a{position:absolute;top:-20%;left:-15%;width:75%;height:85%;background:radial-gradient(ellipse,rgba(232,148,12,.11) 0%,transparent 68%);pointer-events:none}
+.hero-glow-b{position:absolute;bottom:-30%;right:-10%;width:55%;height:65%;background:radial-gradient(ellipse,rgba(194,72,38,.07) 0%,transparent 70%);pointer-events:none}
+.hero-orb{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(232,148,12,.06) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:float 8s ease-in-out infinite;pointer-events:none}
+.hero-inner{position:relative;z-index:2;max-width:1200px;margin:0 auto;width:100%}
+.hero-badge{display:inline-flex;align-items:center;gap:.7rem;background:rgba(232,148,12,.09);border:1px solid var(--border-a);border-radius:100px;padding:.4rem 1rem .4rem .7rem;margin-bottom:2.5rem;animation:fadeIn .8s var(--ease-out) .1s both}
+.hero-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:pulseRing 2.5s infinite}
+.hero-badge span{font-family:var(--ff-m);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:var(--amber)}
+.hero-h1{font-size:clamp(3.2rem,8.5vw,8rem);font-weight:700;letter-spacing:-.04em;line-height:.98;margin-bottom:2rem}
+.hl{overflow:hidden;display:block}
+.hl-inner{display:block;transform:translateY(112%);animation:slideUp 1.1s var(--ease-out) both}
+.hl:nth-child(1) .hl-inner{animation-delay:.35s}
+.hl:nth-child(2) .hl-inner{animation-delay:.5s}
+.hl:nth-child(3) .hl-inner{animation-delay:.65s}
+.hero-sub{font-size:clamp(1rem,1.7vw,1.2rem);color:var(--cream-d);max-width:530px;line-height:1.78;margin-bottom:2.75rem;animation:fadeUp .9s var(--ease-out) 1s both}
+.hero-actions{display:flex;al ign-items:center;gap:1rem;flex-wrap:wrap;animation:fadeUp .9s var(--ease-out) 1.15s both}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:1rem 2rem;border-radius:6px;font-size:.975rem;font-weight:600;text-decoration:none;cursor:pointer;border:none;font-family:var(--ff-b);letter-spacing:-.01em;transition:all .25s var(--ease-out)}
+.btn-p{background:var(--amber);color:var(--bg)}
+.btn-p:hover{background:var(--amber-l);transform:translateY(-2px);box-shadow:0 10px 35px rgba(232,148,12,.35)}
+.btn-s{background:transparent;color:var(--cream-d);border:1px solid var(--border)}
+.btn-s:hover{color:var(--cream);border-color:rgba(245,239,227,.3);transform:translateY(-2px)}
+.hero-metrics{display:flex;gap:0;margin-top:5rem;padding-top:3rem;border-top:1px solid var(--border);animation:fadeUp .9s var(--ease-out) 1.3s both;flex-wrap:wrap}
+.hero-metric{padding-right:3.5rem;border-right:1px solid var(--border)}
+.hero-metric:last-child{border-right:none;padding-right:0}
+.hero-metric+.hero-metric{padding-left:3.5rem}
+@media(max-width:600px){.hero-metric{padding:1rem 0;border-right:none;border-bottom:1px solid var(--border);width:50%}.hero-metric+.hero-metric{pa dding-left:0}}
+.metric-val{font-family:var(--ff-d);font-size:clamp(2rem,4vw,2.75rem);font-weight:700;color:var(--amber);letter-spacing:-.04em;line-height:1;margin-bottom:.3rem}
+.metric-lab{font-size:.78rem;color:var(--cream-m);line-height:1.4}
+
+/* TICKER */
+.ticker-wrap{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.9rem 0;overflow:hidden;position:relative}
+.ticker-wrap::before,.ticker-wrap::after{content:'';position:absolute;top:0;bottom:0;width:120px;z-index:1;pointer-events:none}
+.ticker-wrap::before{left:0;background:linear-gradient(90deg,var(--bg2),transparent)}
+.ticker-wrap::after{right:0;background:linear-gradient(-90deg,var(--bg2),transparent)}
+.ticker{display:flex;animation:ticker 32s linear infinite;width:max-content}
+.ticker:hover{animation-play-state:paused}
+.t-item{display:flex;align-items:center;gap:1.2rem;padding:0 1.4rem;white-space:nowrap;font-family:var(--ff-m);font-size:.72rem;letter-spacing:.1em;color:var(--cream-m)}
+.t-dot{width:4px;height:4px;border-radius:50%;background:var(--amber);flex-shrink:0}
+
+/* PROBLEM */
+# problem{padding:7rem 0}
+.problem-head{max-width:600px;margin-bottom:4rem}
+.problem-head h2{font-size:clamp(2rem,4vw,3.2rem);font-weight:700;line-height:1.05;margin-bottom:1rem}
+.problem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--border)}
+.p-card.wide{grid-column:span 2}
+@media(max-width:700px){.problem-grid{grid-template-columns:1fr}.p-card.wide{grid-column:span 1}}
+.p-card{background:var(--bg2);padding:2.5rem;position:relative;overflow:hidden;transition:background .3s}
+.p-card:hover{background:var(--bg3)}
+.p-num{font-family:var(--ff-d);font-size:5rem;font-weight:700;line-height:1;letter-spacing:-.04em;color:rgba(232,148,12,.07);position:absolute;top:1rem;right:1.5rem;pointer-events:none;transition:color .3s}
+.p-card:hover .p-num{color:rgba(232,148,12,.13)}
+.p-icon{width:40px;height:40px;border-radius:10px;background:rgba(232,148,12,.1);display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:1.25rem}
+.p-title{font-size:1.1rem;font-weight:700;font-family:var(--ff-d);margin-bottom:.5rem}
+.p-text{font-size:.875rem;color:var(--cream-d);line-height:1.68}
+
+/* PULL QUOTE */
+.pull-quote{padding:6rem 2rem;text-align:center;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.pull-quote::before{content:'"';position:absolute;top:-2rem;left:50%;transform:translateX(-50%);font-family:var(--ff-d);font-size:28rem;color:rgba(232,148,12,.03);line-height:1;pointer-events:none;font-weight:700}
+.pull-quote-text{font-family:var(--ff-d);font-size:clamp(1.3rem,2.5vw,2.1rem);font-weight:300;font-style:italic;color:var(--cream-d);max-width:760px;margin:0 auto;line-height:1.5;letter-spacing:-.01em;position:relative;z-index:1}
+.pull-quote-text strong{color:var(--cream);font-weight:700;font-style:normal}
+
+/* WHAT IS SHOFFICE */
+# wh at{padding:7rem 0}
+.what-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+@media(max-width:900px){.what-grid{grid-template-columns:1fr;gap:3.5rem}}
+.not-list{display:flex;flex-direction:column;gap:.6rem;margin-top:2rem}
+.not-item{display:flex;align-items:center;gap:.75rem;padding:.85rem 1.1rem;border:1px solid var(--border);border-radius:8px;background:var(--bg2);font-size:.85rem;color:var(--cream-d)}
+.not-x{width:24px;height:24px;border-radius:50%;background:rgba(194,72,38,.15);display:flex;align-items:center;justify-content:center;color:var(--terra);font-size:.65rem;font-weight:700;flex-shrink:0}
+.is-list{display:flex;flex-direction:column;gap:.6rem;margin-top:2rem}
+.is-item{display:flex;align-items:flex-start;gap:.75rem;padding:1.25rem;border:1px solid var(--border-a);border-radius:8px;background:rgba(232,148,12,.04);transition:background .3s,transform .3s}
+.is-item:hover{background:rgba(232,148,12,.07);transform:translateX(4px)}
+.is-check{width:24px;height:24px;border-radius:50%;background:rgba(232,148,12,.14);display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:.65rem;flex-shrink:0;margin-top:.15rem}
+.is-body strong{display:block;font-size:.875rem;font-weight:600;margin-bottom:.2rem}
+.is-body span{font-size:.8rem;color:var(--cream-d);line-height:1.55}
+
+/* DIFF STRIP */
+.diff-strip{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:3rem 0}
+.diff-inner{display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.diff-item{display:flex;align-items:center;gap:.875rem;flex:1;min-width:190px}
+.diff-icon{width:38px;height:38px;border-radius:10px;background:rgba(232,148,12,.1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.diff-label strong{display:block;font-size:.875rem;font-weight:600;margin-bottom:.1rem}
+.diff-label span{font-size:.75rem;color:var(--cream-m)}
+
+/* FEATURES */
+# features{padding:7rem 0;background:var(--bg2);border-top:1px solid var(--border)}
+.features-hd{max-width:540px;margin-bottom:3.5rem}
+.features-hd h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;margin-bottom:.75rem}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem}
+.b{background:var(--bg3);border :1px solid var(--border);border-radius:14px;padding:2rem;position:relative;overflow:hidden;transition:border-color .35s,transform .35s,box-shadow .35s}
+.b::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at top left,rgba(232,148,12,.07),transparent 60%);opacity:0;transition:opacity .4s}
+.b:hover{border-color:var(--border-a);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.b:hover::before{opacity:1}
+.b.feature{background:linear-gradient(135deg,rgba(232,148,12,.1),rgba(232,148,12,.03));border-color:rgba(232,148,12,.28)}
+.b-icon{width:44px;height:44px;border-radius:12px;background:rgba(232,148,12,.11);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.25rem;transition:transform .3s}
+.b:hover .b-icon{transform:scale(1.1)}
+.b-title{font-family:var(--ff-d);font-size:1.1rem;font-weight:700;margin-bottom:.6rem;letter-spacing:-.015em}
+.b-text{font-size:.84rem;color:var(--cream-d);line-height:1.68}
+.b:nth-child(1){grid-column:span 5}
+.b:nth-child(2){grid-column:span 7}
+.b:nth-child(3){grid-column:span 4}
+.b:nth-child(4){grid-column:span 4}
+.b:nth-child(5){grid-column:span 4}
+.b:nth-child(6){grid-column:span 7}
+.b:nth-child(7){grid-column:span 5}
+.b:nth-child(8){grid-column:span 7}
+.b:nth-child(9){grid-column:span 12}
+@media(max-width:1000px){.b:nth-child(1),.b:nth-child(2),.b:nth-child(6),.b:nth-child(7),.b:nth-child(8){grid-column:span 6}.b:nth-child(3),.b:nth-child(4),.b:nth-child(5){grid-column:span 4}}
+@media(max-width:700px){.b:nth-child(n){grid-column:span 12}}
+
+/* HOW IT WORKS */
+#how{padding:7rem 0}
+.how-hd{text-align:center;max-width:540px;margin:0 auto 3.5rem}
+.how-hd h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;margin-bottom:.75rem}
+.tabs{display:flex;justify-content:center;gap:.5rem;margin-bottom:3rem;flex-wrap:wrap}
+.tab{padding:.65rem 1.3rem;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--cream-d);font-family:var(--ff-b);font-size:.875rem;font-weight:500;cursor:pointer;transition:all .3s}
+.tab.on{background:var(--amber);border-color:var(--amber);color:var(--bg);font-weight:600}
+.tab:hover:not(.on){border-color:rgba(245,239,227,.28);color:var(--cream)}
+.panel{display:none}.panel.on{display:block}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.steps{grid-template-columns:1fr}}
+.step-n{font-family:var(--ff-m);font-size:.63rem;color:var(--amber);letter-spacing:.12em;margin-bottom:.75rem}
+.step-bar{height:2px;background:var(--border);margin-bottom:1.25rem;position:relative;border-radius:2px;overflow:hidden}
+.step-bar::after{content:'';position:absolute;left:0;top:0;height:100%;background:var(--amber);border-radius:2px;width:0;transition:width .7s var(--ease-out)}
+.panel.on .step-bar::after{width:100%}
+.steps .step:nth-child(1) .step-bar::after{transition-delay:.2s}
+.steps .step:nth-child(2) .step-bar::after{transition-delay:.35s}
+.steps .step:nth-child(3) .step-bar::after{transition-delay:.5s}
+.steps  .step:nth-child(4) .step-bar::after{transition-delay:.65s}
+.step-title{font-family:var(--ff-d);font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.step-text{font-size:.84rem;color:var(--cream-d);line-height:1.62}
+
+/* TRUST */
+#trust{padding:7rem 0;background:var(--cream);color:var(--bg)}
+#trust .sec-label{color:var(--terra)}
+#trust .sec-label::before{background:var(--terra)}
+.trust-hd h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;margin-bottom:.75rem;color:var(--bg)}
+.trust-sub{font-size:.95rem;color:rgba(8,8,8,.6);max-width:480px;line-height:1.7}
+.trust-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3.5rem}
+@media(max-width:900px){.trust-pillars{grid-template-columns:1fr}}
+.pillar{background:white;border:1px solid rgba(8,8,8,.08);border-radius:14px;padding:2.25rem;transition:box-shadow .35s,transform .35s}
+.pillar:hover{box-shadow:0 20px 50px rgba(0,0,0,.09);transform:translateY(-4px)}
+.pillar-icon{width:50px;height:50px;border-radius:12px;background:rgba(194,72,38,.09);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1.5rem}
+.pillar-title{font-family:var(--ff-d);font-size:1.15rem;font-weight:700;color:var(--bg);margin-bottom:.7rem}
+.pillar-text{font-size:.855rem;color:rgba(8,8,8,.62);line-height:1.68}
+.pillar-detail{margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(8,8,8,.08);font-size:.75rem;color:rgba(8,8,8,.42);line-height:1.55}
+
+/* CITIES */
+#cities{padding:7rem 0}
+.cities-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3.5rem;flex-wrap:wrap;gap:1.5rem}
+.cities-hd h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700}
+.cities-note{font-size:.855rem;color:var(--cream-d);max-width:280px;line-height:1.55}
+.c-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+@media(max-width:1000px){.c-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.c-grid{grid-template-columns:repeat(2,1fr)}}
+.c-card{border:1px solid var(--border);border-radius:12px;padding:1.4rem 1.6rem;background:var(--bg2);transition:border-color .3s,background .3s,transform .3s;cursor:default}
+.c-card:hover{border-color:var(--border-a);background:var(--bg3);transform:translateY(-3px)}
+.c-card.anchor{border-color:rgba(232,148,12,.38);background:rgba(232,148,12,.04)}
+.c-badge{display:inline-flex;align-items:center;gap:.4rem;border-radius:100px;padding:.2rem .6rem;font-family:var(--ff-m);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.75rem;width:fit-content}
+.c-badge.live{background:rgba(232,148,12,.14);border:1px solid rgba(232,148,12,.3);color:var(--amber)}
+.c-badge.soon{background:rgba(245,239,227,.05);border:1px solid var(--border);color:var(--cream-m)}
+.c-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--amber)}
+.c-name{font-family:var(--ff-d);font-size:1.15rem;font-weight:700;letter-spacing:-.015em;margin-bottom:.2rem}
+.c-state{font-size:.72rem;color:var(--cream-m);font-family:var(--ff-m);letter-spacing:.06em}
+
+/* WAITLIST */
+#waitlist{padding:9rem 0;background:var(--bg2);border-top:1px solid var(--border);position:relative;overflow:hidden}
+.wl-glow{position:absolute;top:50%; left:50%;transform:translate(-50%,-50%);width:700px;height:500px;background:radial-gradient(ellipse,rgba(232,148,12,.1) 0%,transparent 70%);pointer-events:none}
+.wl-inner{position:relative;z-index:2;text-align:center;max-width:560px;margin:0 auto}
+.wl-inner h2{font-size:clamp(2.2rem,5vw,3.75rem);font-weight:700;letter-spacing:-.035em;line-height:1.08;margin-bottom:1.25rem}
+.wl-sub{font-size:.975rem;color:var(--cream-d);line-height:1.7;margin-bottom:2.5rem}
+.wl-form{display:flex;flex-direction:column;gap:1rem;max-width:440px;margin:0 auto}
+.f-row{display:flex;gap:.75rem}
+@media(max-width:560px){.f-row{flex-direction:column}}
+.f-in{flex:1;background:rgba(245,239,227,.05);border:1px solid var(--border);border-radius:7px;padding:.875rem 1.1rem;color:var(--cream);font-family:var(--ff-b);font-size:.9rem;outline:none;transition:border-color .25s,background .25s;-webkit-appearance:none}
+.f-in::placeholder{color:var(--cream-m)}
+.f-in:focus{border-color:var(--amber);background:rgba(232,148,12,.05)}
+.f-sel{width:100%;background:rgba(245,239,227,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23E8940C' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 1rem center;border:1px solid var(--border);border-radius:7px;padding:.875rem 2.5rem .875rem 1.1rem;color:var(--cream);font-family:var(--ff-b);font-size:.9rem;outline:none;cursor:pointer;transition:border-color .25s;appearance:none;-webkit-appearance:none}
+.f-sel:focus{border-color:var(--amber)}
+.f-sel option{background:var(--bg2);color:var(--cream)}
+.f-role{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.role-btn{border:1px solid var(--border);background:transparent;border-radius:7px;padding:.8rem 1rem;color:var(--cream-d);font-family:var(--ff-b);font-size:.855rem;cursor:pointer;transition:all .25s;text-align:center;font-weight:500}
+.role-btn:hover,.role-btn.sel{border-color:var( --amber);background:rgba(232,148,12,.08);color:var(--amber)}
+.btn-wl{width:100%;background:var(--amber);color:var(--bg);border:none;border-radius:7px;padding:.95rem 2rem;font-family:var(--ff-b);font-size:.975rem;font-weight:600;cursor:pointer;transition:all .25s var(--ease-out);letter-spacing:-.01em;position:relative;overflow:hidden}
+.btn-wl::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);background-size:200% 100%;opacity:0;transition:opacity .3s}
+.btn-wl:hover{background:var(--amber-l);transform:translateY(-2px);box-shadow:0 12px 35px rgba(232,148,12,.38)}
+.btn-wl:hover::after{opacity:1;animation:shimmer 1.5s infinite}
+.wl-note{margin-top:1rem;font-size:.72rem;color:var(--cream-m);font-family:var(--ff-m);letter-spacing:.06em}
+.wl-success{display:none;text-align:center;padding:3rem 2rem;background:rgba(232,148,12,.07);border:1px solid var(--border-a);border-radius:14px;animation:fadeIn .5s ease}
+.wl-success.show{display:block}
+.success-ring{width:68px;height:68px;background:rgba(232,148,12,.14);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.9rem;margin:0 auto 1.25rem;animation:float 3s ease-in-out infinite}
+.success-title{font-family:var(--ff-d);font-size:1.5rem;font-weight:700;margin-bottom:.6rem}
+.success-text{color:var(--cream-d);font-size:.9rem;line-height:1.65}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:4.5rem 0 2.75rem}
+.footer-grid{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3.5rem}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:2.5rem 2rem}}
+@media(max-width:550px){.footer-grid{grid-template-columns:1fr;gap:2rem}}
+.footer-brand-logo{font-family:var(--ff-d);font-size:1.5rem;font-weight:700;letter-spacing:-.03em;margin-bottom:.875rem}
+.footer-brand-logo em{color:var(--amber);font-style:normal}
+.footer-tagline{font-size:.855rem;color:var(--cream-m);max-width:220px;line-height:1.6;margin-bottom:1.25rem}
+.footer-contact a{display:block;font-size:.8rem;color:var(--cream-d);text-decoration:none;line-height:1.8;transition:color .2s}
+.footer-contact a:hover{color:var(--amber)}
+.footer-col-head{font-family:var(--ff-m);font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-m);margin-bottom:1.25rem}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.footer-links a{color:var(--cream-d);text-decoration:none;font-size:.855rem;transition:color .2s}
+.footer-links a:hover{color:var(--amber)}
+.footer-bottom{padding-top:1.75rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.footer-copy{font-size:.72rem;color:var(--cream-m);font-family:var(--ff-m);letter-spacing:.05em}
+.footer-status{display:flex;align-items:center;gap:.5rem;font-size:.72rem;color:var(--cream-m);font-family:var(--ff-m);letter-spacing:.06em}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#4caf50;animation:pulseRing 2.5s infinite}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Shof<em>fice</em></a>
+  <ul class="nav-links">
+    <li><a href="#problem">The Problem</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#cities">Cities</a></li>
+    <li><a href="#waitlist" class="nav-cta">Get Early Access</a></li>
+  </ul>
+  <div class="nav-mobile">
+    <a href="#waitlist" class="btn btn-p" style="padding:.6rem 1.2rem;font-size:.85rem">Get Access</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow-a"></div>
+  <div class="hero-glow-b"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-inner container">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      <span>City Business Operating System · Nigeria</span>
+    </div>
+    <h1 class="hero-h1">
+      <span class="hl"><span class="hl-inner">Your city</span></span>
+      <span class="hl"><span class="hl-inner amber">is alive.</span></span>
+      <span class="hl"><span class="hl-inner" style="font-style:italic;font-weight: 300">Now it's findable.</span></span>
+    </h1>
+    <p class="hero-sub">Shoffice is the verified business infrastructure powering local commerce in Nigerian cities — connecting residents to the businesses, services, and professionals already around them. Open your virtual shop. Skip the rent.</p>
+    <div class="hero-actions">
+      <a href="#waitlist" class="btn btn-p">
+        Join the waitlist
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2.5 7.5h10M8.5 3.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#what" class="btn btn-s">
+        See how it works
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 2.5v10M3.5 8.5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <div class="metric-val" data-count="39.6" data-suffix="M">0</div>
+        <div class="metric-lab">MSMEs in Nigeria</div>
+      </div>
+      <div class="hero-metric">
+        <div class="metric-val" data-count="70" data-suffix="%+">0</div>
+        <div class="metric-lab">With no digital presence</div>
+      </div>
+      <div class="hero-metric">
+        <div class="metric-val" data-count="46" data-suffix="%">0</div>
+        <div class="metric-lab">GDP contribution</div>
+      </div>
+      <div class="hero-metric">
+        <div class="metric-val">0</div>
+        <div class="metric-lab">City-native platforms exist</div>
+      </div>
+    </ div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker">
+    <div class="t-item"><div class="t-dot"></div>Enugu</div>
+    <div class="t-item"><div class="t-dot"></div>Port Harcourt</div>
+    <div class="t-item"><div class="t-dot"></div>Onitsha</div>
+    <div class="t-item"><div class="t-dot"></div>Owerri</div>
+    <div class="t-item"><div class="t-dot"></div>Benin City</div>
+    <div class="t-item"><div class="t-dot"></div>Asaba</div>
+    <div class="t-item"><div class="t-dot"></div>Uyo</div>
+    <div class="t-item"><div class="t-dot"></div>Calabar</div>
+    <div class="t-item"><div class="t-dot"></div>Nnewi</div>
+    <div class="t-item"><div class="t-dot"></div>Awka</div>
+    <div class="t-item"><div class="t-dot"></div>Abeokuta</div>
+    <div class="t-item"><div class="t-dot"></div>Ibadan</div>
+    <div class="t-item"><div class="t-dot"></div>Warri</div>
+    <div class="t-item"><div class="t-dot"></div>Akure</div>
+    <div class="t-item"><div class="t-dot"></div>Enugu</div>
+    <div class="t-item"><div class="t-dot"></div>Port Harcourt</div>
+    <div class="t-item"><div class="t-dot"></div>Onitsha</div>
+    <div class="t-item"><div class="t-dot"></div>Owerri</div>
+    <div class="t-item"><div class="t-dot"></div>Benin City</div>
+    <div class="t-item"><div class="t-dot"></div>Asaba</div>
+    <div class="t-item"><div class="t-dot"></div>Uyo</div>
+    <div class="t-item"><div class="t-dot"></div>Calabar</div>
+    <div class="t-item" ><div class="t-dot"></div>Nnewi</div>
+    <div class="t-item"><div class="t-dot"></div>Awka</div>
+    <div class="t-item"><div class="t-dot"></div>Abeokuta</div>
+    <div class="t-item"><div class="t-dot"></div>Ibadan</div>
+    <div class="t-item"><div class="t-dot"></div>Warri</div>
+    <div class="t-item"><div class="t-dot"></div>Akure</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="problem-head reveal">
+      <div class="sec-label">The Problem</div>
+      <h2>Great cities.<br>Invisible economies.</h2>
+      <p class="dim" style="font-size:1rem;line-height:1.7;margin-top:.875rem">Nigerian urban commerce operates at extraordinary scale — but almost none of it is digitally organised at the city level. The gap isn't technology. It's infrastructure that speaks the city's language.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="p-card reveal">
+        <div class="p-num">01</div>
+        <div class="p-icon">🔎</div>
+        <h3 class="p-title">The Discovery Gap</h3>
+        <p class="p-text">A verified business two streets away loses a customer who never knew it existed. Local searches retu rn stale national listings — or nothing. The connective layer simply doesn't exist at street level.</p>
+      </div>
+      <div class="p-card reveal d1">
+        <div class="p-num">02</div>
+        <div class="p-icon">🛡️</div>
+        <h3 class="p-title">The Trust Deficit</h3>
+        <p class="p-text">Anyone can list online with zero accountability. No registration checks. No ratings that compound. Trust in local commerce must be built at the city level — not borrowed from a global platform that doesn't care.</p>
+      </div>
+      <div class="p-card reveal d2">
+        <div class="p-num">03</div>
+        <div class="p-icon">🛵</div>
+        <h3 class="p-title">The Delivery Delay</h3>
+        <p class="p-text">When buyer and seller are in the same city, centralised national logistics adds only delay. Local dispatch riders already exist everywhere — no platform has aggregated them into a coherent same-city fulfilment layer. Until now.</p>
+      </div>
+      <div class="p-card reveal d3">
+        <div class="p-num">04</div>
+        <div class="p-icon">🗺️</div>
+        <h3 class="p-title">The Navigation Problem</h3>
+        <p class="p-text">Nigerians navigate by landmarks — the blue building beside GTBank, the plaza after the roundabout. Coordinates are technically accurate and practically useless without a system that speaks Nigerian streets.</p>
+      </div>
+      <div class="p-card wide reveal">
+        <div class="p-num">05</div>
+        <div class="p-icon">🏠</div>
+        <h3 class="p-title">The Rent Barrier</h3>
+        <p class="p-text">Shop rent in Nigerian cities has become prohibitive — forcing viable businesses to either overextend financially or stay invisible. And the alternative, a standalone business website, solves nothing: it costs money to build, nobody finds it, and nobody remembers the URL. Businesses deserve a real digital shopfront in the city where their customers already live — at a fraction of the cost of physical rent.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PULL QUOTE -->
+<div class="pull-quote">
+  <p class="pull-quote-text reveal">"Nigerian cities have <strong>everything</strong> — the businesses, the customers, the riders, the professionals. What has been missing is the <strong>operating system</strong> to connect them at street level, in real time."</p>
+</div>
+
+<!-- WHAT IS SHOFFICE -->
+<section id="what">
+  <div class="container">
+    <div class="what-grid">
+      <div>
+        <div class="sec-label reveal">What We Are Not</div>
+        <h2 class="reveal d1" style="font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;line-height:1.05">Not a marketplace.<br>Not a logistics company.<br><em style="font-weight:300">Infrastructure.</em></h2>
+        <p class="dim reveal d2" style="font-size:.9rem;line-height:1.72;margin-top:1rem;max-width:460px">Shoffice holds no inventory, employs no riders, warehouses nothing. Its value lives in the data and verification layer — infinitely scalable across cities without the capital overhead that has made the centralised model fragile.</p>
+        <div class="not-list reveal d3">
+          <div class="not-item"><div class="not-x">✕</div>Not e-commerce — no warehousing, no owned logistics</div>
+          <div class="not-item"><div class="not-x">✕</div>Not a national platform — city-specific and deliberately so</div>
+          <div class="not-item"><div class="not-x">✕</div>Not social media — a commercial utility, not a content feed</div>
+          <div class="not-item"><div class="not-x">✕</div>Not competing with existing platforms — filling the gap they never could</div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-label reveal">What We Are</div>
+        <div class="is-list reveal d1">
+          <div class="is-item">
+            <div class="is-check">✓</div>
+            <div class="is-body">
+              <strong>Verified city-specific business directory</strong>
+              <span>Every listing checked against official registration before going live. Real. Traceable. Accountable.</span>
+            </div>
+          </div>
+          <div class="is-item">
+            <div class="is-check">✓</div>
+            <div class="is-body">
+              <strong>AI-powered local discovery engine</strong>
+              <span>Natural language search understanding intent, proximity, price, and rating in a single query.</span>
+            </div>
+          </div>
+          <div class="is-item">
+            <div class="is-check">✓</div>
+            <div class="is-body">
+              <strong>Bookings, transactions, and escrow payments</strong>
+              <span>Funds held securely until confirmed delivery. Every transaction protected from both sides.</span>
+            </div>
+          </div>
+          <div class="is-item">
+            <div class="is-check">✓</div>
+            <div class="is-body">
+              <strong>Same-city delivery coordination</strong>
+              <span>Local dispatch agencies aggregated into a coherent city-level fulfilment network. Hours, not days.</span>
+            </div>
+          </div>
+          <div class="is-item">
+            <div class="is-check">✓</div>
+            <div class="is-body">
+              <strong>Brand-building for local businesses</strong>
+              <span>Ratings, reputation, and a digital home in your city that compounds in value over time.</span>
+            </div>
+          </div>
+          <div class="is-item">
+            <div class="is-check">✓</div>
+            <div class="is-body">
+              <strong>Virtual shop — your storefront, online</strong>
+              <span>Rent a fully equipped digital shop on Shoffice for a fraction of physical shop costs. No website to build. No URL to share. Customers find you because you're part of the city directory they already use.</span>
+            </div>
+          </div>
+        </div> 
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFFERENTIATOR STRIP -->
+<div class="diff-strip">
+  <div class="container">
+    <div class="diff-inner">
+      <div class="diff-item reveal">
+        <div class="diff-icon">📍</div>
+        <div class="diff-label"><strong>City-First, Always</strong><span>Every search and listing is city-specific</span></div>
+      </div>
+      <div class="diff-item reveal d1">
+        <div class="diff-icon">✅</div>
+        <div class="diff-label"><strong>Every Business Verified</strong><span>CAC or SMEDAN registration — no exceptions</span></div>
+      </div>
+      <div class="diff-item reveal d2">
+        <div class="diff-icon">🤝</div>
+        <div class="diff-label"><strong>Human-Backed Trust</strong><span>A City Representative in every market we operate</span></div>
+      </div>
+      <div class="diff-item reveal d3">
+        <div class="diff-icon">🏪</div>
+        <div class="diff-label"><strong>Shop Without the Rent</strong><span>Virtual storefronts at a fraction of physical lease costs</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES BENTO -->
+<section id="features">
+  <div class="container-w">
+    <div class="features-hd reveal">
+      <div class="sec-label">Platform Features</div>
+      <h2>Everything a city's<br>commerce actually needs.</h2>
+      <p class="dim" style="font-size:.9rem;line-height:1.7;margin-top:.6rem">Built from the ground up for how Nigerian cities work — not adapted from a model designed for other markets.</p>
+    </div>
+    <div class="bento">
+      <div class="b reveal">
+        <div class="b-icon">🔍</div>
+        <h3 class="b-title">AI Local Search</h3>
+        <p class="b-text">"Cheapest iron-rod supplier near Ogui Road, Enugu" returns a ranked, specific answer — price-sensitive, proximity-aware, and rating-sorted in a single pass.</p>
+      </div>
+      <div class="b feature reveal d1">
+        <div class="b-icon">📍</div>
+        <h3 class="b-title">Landmark Navigation</h3>
+        <p class="b-text">Directions generated the way Nigerians give them: "just after the white plaza, before the traffic light past Rumuola junction." The AI learns from business-owner descriptions and deepens its local vocabulary with every interaction — a compounding city-intelligence asset no global map can replicate.</p>
+      </div>
+      <div class="b reveal">
+        <div class="b-icon">✅</div>
+        <h3 class="b-title">Verified Listings</h3>
+        <p class="b-text">Official registration required before going live. No ghost profiles. Every business on Shoffice is real, traceable, and accountable.</p>
+      </div>
+      <div class="b reveal d1">
+        <div class="b-icon">📅</div>
+        <h3 class="b-title">Appointment Booking</h3>
+        <p class="b-text">Clinics, salons, consultants, and legal offices manage their calendars on Shoffice. Patients and clients book without a single phone call.</p>
+      </div>
+      <div class="b reveal d2">
+        <div class="b-icon">🔒</div>
+        <h3 class="b-title">Escrow Payments</h3>
+        <p class="b-text">Buyer funds held securely — released only on confirmed delivery. Powered by Paystack. Every transaction protected from both ends.</p>
+      </div>
+      <div class="b reveal">
+        <div class="b-icon">🛵</div>
+        <h3 class="b-title">Local Dispatch Network</h3>
+        <p class="b-text">City-based dispatch agencies aggregated into a coherent fulfilment layer. Same-city delivery in hours — Shoffice coordinates the last mile without owning a single vehicle, earning on every delivery as the network grows.</p>
+      </div>
+      <div class="b reveal d1">
+        <div class="b-icon">⚡</div>
+        <h3 class="b-title">Service Professional Network</h3>
+        <p class="b-text">Electricians, plumbers, mechanics, tailors — every skilled professional with a verified profile showing real-time availability and city-earned ratings. A commitment fee ensures professionals show up.</p>
+      </div>
+      <div class="b feature reveal d2">
+        <div class="b-icon">🏪</div>
+        <h3 class="b-title">Virtual Shop — Your Storefront, Without the Rent</h3>
+        <p class="b-text">Rent a fully eq uipped digital shopfront on Shoffice for a small monthly fee — far less than any physical shop in your city. List products, accept orders, take payments, and get discovered through the city directory your customers already use. No website to build. No URL nobody remembers. Just your shop, open 24/7, inside the platform your city trusts.</p>
+      </div>
+      <div class="b reveal" style="grid-column:span 12">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;align-items:start">
+          <div>
+            <div class="b-icon" style="margin-bottom:.875rem">📊</div>
+            <h4 class="b-title" style="font-size:.95rem">Business Analytics</h4>
+            <p class="b-text">Profile views, search discovery data, rating trends — data Nigerian SMEs rarely have access to, included in every subscription.</p>
+          </div>
+          <div>
+            <div class="b-icon" style="margin-bottom:.875rem">🍽️</div>
+            <h4 class="b-title" style="font-size:.95rem">Daily Menu Posts</h4>
+            <p class="b-text">Food vendors post each morning. Followers get push notifications. Customers pre-order for specific time slots.</p>
+          </div>
+          <div>
+            <div class="b-icon" style="margin-bottom:.875rem">💸</div>
+            <h4 class="b-title" style="font-size:.95rem">Live Pricing & Alerts</h4>
+            <p class="b-text">Prices on every profile. Price alerts notify users when a product drops below their set point. Community flagging keeps data current.</p>
+          </div>
+          <div>
+            <div class="b-icon" style="margin-bottom:.875rem">⚡</div>
+            <h4 class="b-title" style="font-size:.95rem">Flash Deals & Events</h4>
+            <p class="b-text">Time-limited promotions and events visible to users within the city. Post once. Your city sees it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background:var(--bg2);border-top:1px solid var(--border)">
+  <div class="container">
+    <div class="how-hd reveal">
+      <div class="sec-label" style="justify-content:center">User Journey</div>
+      <h2>Three users.<br>One city system.</h2>
+      <p class="dim" style="margin-top:.75rem;font-size:.9rem;line-height:1.68">Residents who search, businesses that need to be  found, professionals who deliver the work.</p>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-panel="consumer">For Residents</button>
+      <button class="tab" data-panel="business">For Businesses</button>
+      <button class="tab" data-panel="professional">For Professionals</button>
+    </div>
+
+    <div id="panel-consumer" class="panel on">
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-n">01 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Open &amp; Search</h4>
+          <p class="step-text">App detects your city automatically. Search naturally — "best dentist near me", "cheap building materials in Enugu", "electrician available now".</p>
+        </div>
+        <div class="step reveal d1">
+          <div class="step-n">02 ——</div><div class=" step-bar"></div>
+          <h4 class="step-title">Explore Verified Profiles</h4>
+          <p class="step-text">Browse listings with photos, live pricing, verified ratings, and landmark-based directions that make sense on your streets.</p>
+        </div> 
+        <div class="step reveal d2">
+          <div class="step-n">03 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Book, Order, or Hire</h4>
+          <p class="step-text">Schedule, place an order, or send a service request — all from one profile page. Payment secured through escrow.</p>
+        </div>
+        <div class="step reveal d3">
+          <div class="step-n">04 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Confirm &amp; Rate</h4>
+          <p class="step-text">Confirm delivery. Escrow releases. Leave a verified rating that builds your city's commercial intelligence for everyone who comes next.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-business" class="panel">
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-n">01 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Verify &amp; Register</h4>
+          <p class="step-text">Submit official registration. Your City Representative confirms your business is real and operational. You go live as a verified listing.</p>
+        </div>
+        <div class="step reveal d1">
+          <div class="step-n">02 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Open Your Virtual Shop</h4>
+          <p class="step-text">Upload photos, list products and services with live pricing, enable booking. Choose between a free verified listing or a full virtual shop — your digital storefront in the city, at a fraction of physical rent.</p>
+        </div>
+        <div class="step reveal d2">
+          <div class="step-n">03 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Receive &amp; Transact</h4>
+          <p class="step-text">Orders, bookings, and inquiries arrive in your dashboard. Manage fulfilment and customer communication in one place.</p>
+        </div>
+        <div class="step reveal d3">
+          <div class="step-n">04 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Grow With Data</h4>
+          <p class="step-text">See who found you, which searches surfaced your profile, and how your city reputation is trending. Compound your local brand with every interaction.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-professional" class="panel">
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-n">01 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Create Your Office Profile</h4>
+          <p class="step-text">Register with valid documentation. Your profile shows service category, operating area, current availability, and verified ratings.</p>
+        </div>
+        <div class="step reveal d1">
+          <div class="step-n">02 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Get Found Locally</h4>
+          <p class="step-text">Appear in searches from nearby residents who need your skills now. Your verification and rating are the first things they see.</p>
+        </div>
+        <div class="step reveal d2">
+          <div class="step-n">03 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Show Up. Get Paid.</h4>
+          <p class="step-text">A commitment fee confirms the client's intent. You show up, do the work. Your time is always protected.</p>
+        </div>
+        <div class="step reveal d3">
+          <div class="step-n">04 ——</div><div class="step-bar"></div>
+          <h4 class="step-title">Build City Reputation</h4>
+          <p class="step-text">Every five-star rating builds a verified professional identity — a reputation that compounds with every job and becomes your most valuable commercial asset.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section id="trust">
+  <div class="container">
+    <div class="trust-hd reveal">
+      <div class="sec-label">Trust Infrastructure</div>
+      <h2>Trust isn't a feature.<br>It's the architecture.</h2>
+      <p class="trust-sub">Digital platforms fail Nigerian businesses not from poor features — but from the absence of accountable human presence. Shoffice addresses this at every layer.</p>
+    </div>
+    <div class="trust-pillars">
+      <div class="pillar reveal">
+        <div class="pillar-icon">🏛️</div>
+        <h3 class="pillar-title">Verified by Registration</h3>
+        <p class="pillar-text">Every business submits official registration before going live. No anonymous listings. A verified badge is earned — not assigned automatically.</p>
+        <div class="pillar-detail">CAC registration · SMEDAN certification · ID-verified professionals</div>
+      </div>
+      <div class="pillar reveal d1">
+        <div class="pillar-icon">🤝</div>
+        <h3 class="pillar-title">The City Representative</h3>
+        <p class="pillar-text">Every city has a locally embedded City Representative — not a Lagos call centre. A known person who verifies businesses, resolves disputes, and is the platform's accountable human face in your city.</p>
+        <div class="pillar-detail">Physical presence · Dispute mediation · On-the-ground verification</div>
+      </div>
+      <div class="pillar reveal d2">
+        <div class="pillar-icon">🔐</div>
+        <h3 class="pillar-title">Escrow-Protected Transactions</h3>
+        <p class="pillar-text">Buyer funds held until delivery is confirmed. A commitment fee ensures professionals show up. Disputes go through the City Rep before any funds move. Technology plus human oversight.</p>
+        <div class="pillar-detail">Paystack-powered escrow · Commitment fee system · Human-in-the-loop resolution</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CITIES -->
+<section id="cities">
+  <div class="container">
+    <div class="cities-hd reveal">
+      <div>
+        <div class="sec-label">Expansion</div>
+        <h2>Coming to your city.</h2>
+      </div>
+      <p class="cities-note dim">Shoffice launches city by city — fully built before we go live. Your city gets a real directory, not a thin listing page.</p>
+    </div>
+    <div class="c-grid">
+      <div class="c-card anchor reveal">
+        <div class="c-badge live"><div class="c-badge-dot"></div>Anchor City</div>
+        <div class="c-name">Enugu</div>
+        <div class="c-state">Enugu State</div>
+      </div>
+      <div class="c-card reveal d1">
+        <div class="c-badge soon">Phase Two</div>
+        <div class="c-name">Port Harcourt</div>
+        <div class="c-state">Rivers State</div>
+      </div>
+      <div class="c-card reveal d2">
+        <div class="c-badge soon">Phase Two</div>
+        <div class="c-name">Onitsha</div>
+        <div class="c-state">Anambra State</div>
+      </div>
+      <div class="c-card reveal d3">
+        <div class="c-badge soon">Phase Two</div>
+        <div class="c-name">Owerri</div>
+        <div class="c-state">Imo State</div>
+      </div>
+      <div class="c-card reveal">
+        <div class="c-badge soon">Expansion</div>
+        <div class="c-name">Benin City</div>
+        <div class="c-state">Edo State</div>
+      </div>
+      <div class="c-card reveal d1">
+        <div class="c-badge soon">Expansion</div>
+        <div class="c-name">Asaba</div>
+        <div class="c-state">Delta State</div>
+      </div>
+      <div class="c-card reveal d2">
+        <div class="c-badge soon">Expansion</div>
+        <div class="c-name">Calabar</div>
+        <div class="c-state">Cross River State</div>
+      </div>
+      <div class="c-card reveal d3">
+        <div class="c-badge soon">Expansion</div>
+        <div class="c-name">Uyo</div>
+        <div class="c-state">Akwa Ibom State</div>
+      </div>
+    </div>
+    <p class="muted reveal" style="margin-top:1.75rem;font-size:.78rem;font-family:var(--ff-m);letter-spacing:.06em">+ Nnewi · Awka · Warri · Abeokuta · Ibadan · Akure and more — city by city, built to last.</p>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section id="waitlist">
+  <div class="wl-glow"></div>
+  <div class="wl-inner">
+    <div class="sec-label reveal" style="justify-content:center;margin-bottom:1.25rem">Early Access</div>
+    <h2 class="reveal d1">Be first in<br><em class="amber" style="font-style:italic">your city.</em></h2>
+    <p class="wl-sub reveal d2">Business owner, resident, or partner — join the waitlist and we'll reach out when your city goes live.</p>
+    <div id="wl-form-wrap" class="reveal d3">
+      <form class="wl-form" id="wl-form">
+        <div class="f-row">
+          <input type="text" class="f-in" placeholder="Your name" required>
+          <input  type="email" class="f-in" placeholder="Email address" required>
+        </div>
+        <select class="f-sel" required>
+          <option value="" disabled selected>Select your city</option>
+          <option>Enugu</option>
+          <option>Port Harcourt</option>
+          <option>Onitsha</option>
+          <option>Owerri</option>
+          <option>Benin City</option>
+          <option>Asaba</option>
+          <option>Calabar</option>
+          <option>Uyo</option>
+          <option>Nnewi</option>
+          <option>Awka</option>
+          <option>Warri</option>
+          <option>Abeokuta</option>
+          <option>Ibadan</option>
+          <option>Other</option>
+        </select>
+        <div style="text-align:left">
+          <p class="muted" style="font-size:.72rem;font-family:var(--ff-m);letter-spacing:.08em;margin-bottom:.5rem">I AM JOINING AS</p>
+          <div class="f-role">
+            <button type="button" class="role-btn sel" data-role="resident">🏙️ Resident</button>
+            <button type="button" class="role-btn" data-role="business">🏪 Business Owner</button>
+            <button type="button" class="role-btn" data-role="professional">⚡ Professional</button>
+            <button type="button" class="role-btn" data-role="partner">🤝 Partner / Investor</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-wl">
+          Join the waitlist
+          <svg style="margin-left:.5rem" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+      <div class="wl-success" id="wl-success">
+        <div class="success-ring">🎉</div>
+        <h3 class="success-title">You're on the list.</h3>
+        <p class="success-text dim">We'll reach out as soon as your city goes live.<br>Shoffice is being built carefully and properly.</p>
+      </div>
+    </div>
+    <p class="wl-note reveal d4">No spam. No third-party sharing. Just a notification when your city is ready.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-logo">Shof<em>fice</em></div>
+        <p class="footer-tagline">The operating system for local commerce in Nigerian cities.</p>
+        <div class="footer-contact">
+          <a href="/cdn-cgi/l/email-protection#d2bbb0b7bab0b7bcb8b3bfbbbcbfb3b5bcb7a6bd92b5bfb3bbbefcb1bdbf"><span class="__cf_email__" data-cfemail="f09992959892959e9a919d999e9d91979e95849fb0979d91999cde939f9d">[email&#160;protected]</span></a>
+          <a href="tel:+2347037408430">+234 703 740 8430</a>
+        </div>
+      </div>
+      <div>
+        <p class="footer-col-head">Platform</p>
+        <ul class="footer-links">
+          <li><a href="#problem">The Problem</a></li>
+          <li><a href="#what">What We Do</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How It Works</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-head">For You</p>
+        <ul class="footer-links">
+          <li><a href="#waitlist">Residents</a></li>
+          <li><a href="#waitlist">Business Owners</a></li>
+          <li><a href="#waitlist">Service Professionals</a></li>
+          <li><a href="#waitlist">Dispatch Agencies</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-head">Company</p>
+        <ul class="footer-links">
+          <li><a href="#cities">Cities</a></li>
+          <li><a href="#waitlist">Partnerships</a></li>
+          <li><a href="#waitlist">Investment</a></li>
+          <li><a href="/cdn-cgi/l/email-protection#d2bbb0b7bab0b7bcb8b3bfbbbcbfb3b5bcb7a6bd92b5bfb3bbbefcb1bdbf">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Shoffice. Building Nigeria's city infrastructure.</p>
+      <div class="footer-status"><div class="status-dot"></div>Pre-launch · Anchor city in development</div>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/ cloudflare-static/email-decode.min.js"></script><script>
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('solid', window.scrollY > 60), { passive: true });
+
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('shown'); });
+}, { threshold: 0.08, rootMargin: '0px 0px 0px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+function animateCounter (el, target, suffix, duration = 2000) {
+  const isDecimal = String(target).includes('.');
+  const start = performance.now();
+  const update = (now) => {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = (isDecimal ? (eased * target).toFixed(1) : Math.floor(eased * target)) + (suffix || '');
+    if (p < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCounter(e.target, parseFloat(e.target.dataset.count), e.target.dataset.suffix || '');
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(el => counterObs.observe(el));
+
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('on'));
+    panels.forEach(p => p.classList.remove('on'));
+    tab.classList.add('on');
+    const activePanel = document.getElementById('panel-' + tab.dataset.panel);
+    activePanel.classList.add('on');
+    activePanel.querySelectorAll('.reveal').forEach(el => {
+      el.classList.remove('shown');
+      setTimeout(() => el.classList.add('shown'), 50);
+    });
+  });
+});
+
+document.querySelectorAll('.role-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+  });
+});
+
+document.getElementById('wl-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const form = e.target;
+  form.style.animation = 'fadeIn .3s ease reverse forwards';
+  setTimeout(() => {
+    form.style.display = 'none';
+    document.getElementById('wl-success').classList.add('show');
+  }, 280);
+});
+
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const id = link.getAttribute('href').slice(1);
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+  });
+});
+
+const glowA = document.querySelector('.hero-glow-a');
+const glowB = document.querySelector('.hero-glow-b');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > window.innerHeight) return;
+  const y = window.scrollY * 0.35;
+  if (glowA) glowA.style.transform = `translateY(${y}px)`;
+  if (glowB) glowB.style.transform = `translat eY(${-y * 0.5}px)`;
+}, { passive: true });
+
+const bentoCards = document.querySelectorAll('.b');
+const bentoObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = Array.from(bentoCards).indexOf(e.target);
+      setTimeout(() => {
+        e.target.style.opacity = '1';
+        e.target.style.transfo rm = 'translateY(0)';
+      }, (idx % 4) * 80);
+      bentoObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+bentoCards.forEach(card => {
+  card.style.opacity = '0';
+  card.style.transform = 'translateY(24px)';
+  card.style.transition = 'opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1), border-color .35s, box-shadow .35s';
+  bentoObs.observe(card);
+});
+</script>
+</body>
+</html>
